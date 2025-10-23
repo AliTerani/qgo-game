@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %></title>
+
+  <!-- Tailwind + Icons + Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        container: { center: true, padding: { DEFAULT: '0.75rem', md: '1rem' } },
+        extend: {
+          colors: {
+            brand: {
+              50:  '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',  /* orange */
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            ink:  { 700: '#334155', 800: '#1f2937' },
+          },
+          boxShadow: {
+            soft: '0 10px 24px rgba(2,6,23,.08)',
+            innerSoft: 'inset 0 1px 0 rgba(255,255,255,.6)',
+          },
+          borderRadius: { 'xl2': '1.25rem' }
+        }
+      }
+    }
+  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Viewport: fill screen, no scrollbars */
+    html, body { height: 100dvh; height: 100svh; overflow: hidden; }
+    body { font-family: 'Tajawal', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #f8fafc; }
+
+    /* Fixed header/footer heights (responsive) */
+    :root { --head: 74px; --foot: 120px; }
+    @media (min-width: 768px) { :root { --head: 80px; --foot: 128px; } }
+    header.topbar { height: var(--head); }
+    footer.bottombar { height: var(--foot); }
+    main.board { height: calc(100svh - var(--head) - var(--foot)); min-height: 0; }
+
+    /* PRICE RAIL */
+    .rail {
+      width: clamp(52px, 6.6vw, 82px);
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: .25rem 0; gap: .5rem;
+    }
+    .bubble {
+      width: clamp(48px, 6vw, 70px); height: clamp(48px, 6vw, 70px);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px;
+      background: radial-gradient(140% 120% at 30% 20%, #fff 0%, #f3f6fb 55%, #eaf0f9 100%);
+      border: 1.5px solid #dbe5f0;
+      box-shadow: 0 10px 18px rgba(2,6,23,.08), inset 0 2px 0 rgba(255,255,255,.9), inset 0 -2px 4px rgba(0,0,0,.03);
+      color: #b91c1c; font-weight: 900; letter-spacing: .2px;
+      font-size: clamp(15px, 2.1vw, 24px);
+      text-shadow: 0 1px 0 #fff;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .bubble:hover { transform: translateY(-2px); box-shadow: 0 14px 22px rgba(2,6,23,.12), inset 0 2px 0 rgba(255,255,255,.95); }
+
+    /* CATEGORY TILE */
+    .tile {
+      position: relative; overflow: hidden; border-radius: 22px;
+      border: 1.5px solid rgba(2,6,23,.08);
+      background:
+        radial-gradient(130% 120% at 12% 0%, #ffffff 0%, #f5f6fb 55%, #eef2ff 100%);
+      box-shadow: var(--shadow-soft, 0 10px 24px rgba(2, 6, 23, .08));
+      display: flex; flex-direction: column; min-height: 0;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      isolation: isolate;
+    }
+    .tile::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(120% 100% at 110% -10%, rgba(255,255,255,.35), transparent 40%),
+                  linear-gradient(180deg, transparent 0%, rgba(255,255,255,.5) 100%);
+      mix-blend-mode: overlay; opacity: .6;
+    }
+    .tile:hover { transform: translateY(-4px); box-shadow: 0 16px 28px rgba(2,6,23,.12); border-color: rgba(2,6,23,.15); }
+
+    .icon-wrap {
+      flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #f8fafc 0, #f1f5f9 100%);
+    }
+    .icon-wrap i {
+      font-size: clamp(40px, 6.2vw, 78px);
+      color: #334155;
+      filter: drop-shadow(0 10px 16px rgba(2,6,23,.15));
+    }
+    .tile-bar {
+      min-height: clamp(40px, 7vh, 56px);
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(90deg, #fb923c, #f97316);
+      color: #fff; font-weight: 900; letter-spacing: .6px;
+      font-size: clamp(13px, 1.7vw, 22px);
+      box-shadow: 0 -8px 16px rgba(249,115,22,.25);
+      position: relative;
+    }
+
+    /* FOOTER PARTS */
+    .team-badge {
+      width: clamp(36px, 5.2vw, 56px); height: clamp(36px, 5.2vw, 56px);
+      border-radius: 9999px; background: #b91c1c; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: clamp(16px, 2.4vw, 24px);
+      box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    }
+    .score-box {
+      display: flex; align-items: center; gap: .5rem;
+      background: #fff; border-radius: 9999px; border: 2px solid #e2e8f0;
+      padding: .35rem .9rem; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .score-number { font-size: clamp(16px, 2.4vw, 28px); font-weight: 900; color: #b91c1c; }
+    .score-box .fa-plus, .score-box .fa-minus { font-size: clamp(14px, 2vw, 18px); color: #334155; }
+    .help-icons i { font-size: clamp(14px, 2vw, 18px); color: #475569; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile, .bubble { transition: none !important; }
+    }
+
+    .bubble[disabled], .bubble.used { opacity: .55; filter: grayscale(.25); cursor: not-allowed; }
+  </style>
+</head>
+<body class="flex flex-col bg-gradient-to-br from-white via-slate-50 to-slate-100">
+
+  <!-- Top bar -->
+  <header class="topbar relative bg-gradient-to-l from-brand-400 via-brand-500 to-brand-600 text-white shadow-lg">
+    <div class="container h-full flex items-center justify-between">
+      <div class="rounded-full px-3 py-1.5 md:px-4 md:py-2 text-sm md:text-lg font-extrabold bg-gradient-to-l from-emerald-500 to-emerald-600 text-white shadow-lg border border-emerald-700/30">
+        دور فريق : <span id="turnDisplay" class="ml-1">1</span>
+      </div>
+
+      <h1 class="text-xl md:text-3xl font-extrabold tracking-widest text-white/95 drop-shadow">
+        <%= game.gameName %>
+      </h1>
+
+      <nav class="flex items-center gap-3 md:gap-5 text-base md:text-xl">
+        <a href="/" class="flex items-center gap-2 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-white/70 rounded-full px-2 py-1">
+          <i class="fa-solid fa-door-open"></i><span>الخروج</span>
+        </a>
+        <a href="javascript:history.back()" class="flex items-center gap-2 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-white/70 rounded-full px-2 py-1">
+          <i class="fa-solid fa-th-large"></i><span>الرجوع للوحة</span>
+        </a>
+        <span class="hidden sm:flex items-center gap-2 opacity-90">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i><span>انتهاء اللعبة</span>
+        </span>
+      </nav>
+    </div>
+    <span class="pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,white,transparent_70%)]"></span>
+  </header>
+
+  <!-- Board (6 tiles layout; 3x2 on md+, 2x3 on small) -->
+  <main class="board container py-3 md:py-4">
+    <div class="grid h-full gap-3 md:gap-4 grid-cols-2 grid-rows-3 md:grid-cols-3 md:grid-rows-2">
+      <% categories.forEach(function(cat, idx){ %>
+        <!-- [rail | tile | rail] -->
+        <div class="grid items-stretch gap-2 md:gap-3 h-full grid-cols-[clamp(52px,6.6vw,82px),1fr,clamp(52px,6.6vw,82px)]">
+          <!-- Left rail -->
+          <div class="rail" role="group" aria-label="أسعار يسار لفئة <%= cat.name %>">
+            <% [200,400,600].forEach(function(p){ %>
+              <button type="button"
+                      class="bubble js-price"
+                      data-cat-index="<%= idx %>"
+                      data-cat-name="<%= cat.name %>"
+                      data-price="<%= p %>"
+                      data-rail="left"
+                      aria-label="اختيار <%= p %> لفئة <%= cat.name %> (يسار)">
+                <%= p %>
+              </button>
+            <% }) %>
+          </div>
+
+          <!-- Tile -->
+          <div class="tile group">
+            <div class="icon-wrap">
+              <i class="<%= cat.icon %> group-hover:scale-105 transition-transform duration-200 ease-out"></i>
+            </div>
+            <div class="tile-bar relative">
+              <span class="z-10"><%= cat.name %></span>
+              <span class="pointer-events-none absolute inset-0 opacity-30 blur-2xl bg-gradient-to-r from-brand-400 to-brand-600"></span>
+            </div>
+          </div>
+
+          <!-- Right rail -->
+          <div class="rail" role="group" aria-label="أسعار يمين لفئة <%= cat.name %>">
+            <% [200,400,600].forEach(function(p){ %>
+              <button type="button"
+                      class="bubble js-price"
+                      data-cat-index="<%= idx %>"
+                      data-cat-name="<%= cat.name %>"
+                      data-price="<%= p %>"
+                      data-rail="right"
+                      aria-label="اختيار <%= p %> لفئة <%= cat.name %> (يمين)">
+                <%= p %>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </main>
+
+  <!-- Bottom / Teams -->
+  <footer class="bottombar bg-white/90 border-t border-slate-200 backdrop-blur supports-backdrop-blur:backdrop-blur-md">
+    <div class="container h-full grid grid-cols-3 items-center gap-3 md:gap-4">
+      <!-- Team 1 -->
+      <div class="flex items-center gap-3 md:gap-4 w-full">
+        <div class="team-badge">1</div>
+        <!-- ADDED data-team="1" -->
+        <div class="score-box" data-team="1">
+          <i class="fa-solid fa-plus cursor-pointer" title="زيادة النقاط (+200)"></i>
+          <span class="score-number">0</span>
+          <i class="fa-solid fa-minus cursor-pointer" title="تقليل النقاط (−200)"></i>
+        </div>
+        <div class="ml-auto text-right">
+          <div class="text-slate-700 font-bold text-sm md:text-base">وسائل المساعدة</div>
+          <div class="help-icons flex items-center gap-3">
+            <i class="fa-regular fa-hand-peace" title="نصف النقاط"></i>
+            <i class="fa-solid fa-phone" title="اتصال بصديق"></i>
+            <i class="fa-solid fa-reply-all" title="سؤال الجمهور"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center / brand -->
+      <div class="hidden md:flex items-center justify-center opacity-70">
+        <i class="fa-solid fa-building-columns text-3xl"></i>
+      </div>
+
+      <!-- Team 2 -->
+      <div class="flex items-center justify-end gap-3 md:gap-4 w-full">
+        <div class="text-right hidden sm:block">
+          <div class="text-slate-700 font-bold text-sm md:text-base">وسائل المساعدة</div>
+          <div class="help-icons flex items-center gap-3 justify-end">
+            <i class="fa-regular fa-hand-peace" title="نصف النقاط"></i>
+            <i class="fa-solid fa-phone" title="اتصال بصديق"></i>
+            <i class="fa-solid fa-reply-all" title="سؤال الجمهور"></i>
+          </div>
+        </div>
+        <!-- ADDED data-team="2" -->
+        <div class="score-box mr-0 md:mr-2" data-team="2">
+          <i class="fa-solid fa-plus cursor-pointer" title="زيادة النقاط (+200)"></i>
+          <span class="score-number">0</span>
+          <i class="fa-solid fa-minus cursor-pointer" title="تقليل النقاط (−200)"></i>
+        </div>
+        <div class="team-badge">2</div>
+      </div>
+    </div>
+
+    <div class="container pb-2">
+      <div class="grid grid-cols-2 gap-3 md:gap-4">
+        <div class="text-sm md:text-xl font-extrabold text-slate-800 truncate">
+          الفريق الأول: <span class="text-slate-600 font-semibold"><%= game.team1.name %></span>
+        </div>
+        <div class="text-sm md:text-xl font-extrabold text-slate-800 text-right truncate">
+          الفريق الثاني: <span class="text-slate-600 font-semibold"><%= game.team2.name %></span>
+        </div>
+      </div>
+      <div class="text-center text-xs md:text-sm text-slate-500 mt-1">User: <%= game.userId %></div>
+    </div>
+  </footer>
+
+  <!-- Click handling: open /gamepage with cat & points -->
+  <script>
+    (function () {
+      function goToGame(btn) {
+        const cat = btn.dataset.catName || btn.dataset.cat || '';
+        const points = btn.dataset.price || btn.dataset.points || '';
+        if (!cat || !points) return;
+
+        // Optional visual feedback
+        btn.classList.add('used');
+        btn.setAttribute('disabled', 'disabled');
+
+        // Navigate to the game page with query params
+        const url = `/gamepage?cat=${encodeURIComponent(cat)}&points=${encodeURIComponent(points)}`;
+        window.location.href = url;
+      }
+
+      // Bind all price buttons
+      document.querySelectorAll('.js-price').forEach((btn) => {
+        btn.addEventListener('click', () => goToGame(btn));
+        btn.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            goToGame(btn);
+          }
+        });
+      });
+    })();
+  </script>
+
+  <!-- Scores sync + +/- 200 controls -->
+  <script>
+  (function () {
+    const STEP = 200;
+
+    const getN = (k) => Number(localStorage.getItem(k) || '0');
+    const setN = (k, v) => localStorage.setItem(k, String(v));
+
+    // اجعل الدالة متاحة عالميًا
+    function syncBoardScores() {
+      const t1 = getN('score_team1');
+      const t2 = getN('score_team2');
+
+      // Prefer elements by data-team for robustness
+      const el1 = document.querySelector('[data-team="1"] .score-number') || document.querySelectorAll('.score-number')[0];
+      const el2 = document.querySelector('[data-team="2"] .score-number') || document.querySelectorAll('.score-number')[1];
+
+      if (el1) el1.textContent = t1;
+      if (el2) el2.textContent = t2;
+    }
+    window.syncBoardScores = syncBoardScores;
+
+    function changeScore(team, delta) {
+      const key = team === 1 ? 'score_team1' : 'score_team2';
+      const next = Math.max(0, getN(key) + delta); // لا تسمح بالسالب
+      setN(key, next);
+      // كي تتزامن حتى إن عدت من صفحة السؤال
+      sessionStorage.setItem('needsScoreRefresh', '1');
+      // تحديث فوري بدون ريفرش
+      syncBoardScores();
+    }
+
+    // تشغيل أولي
+    syncBoardScores();
+
+    // ربط أزرار + و − لكل فريق
+    document.querySelectorAll('.score-box').forEach((box) => {
+      const team = Number(box.dataset.team);
+      const plus = box.querySelector('.fa-plus');
+      const minus = box.querySelector('.fa-minus');
+      if (plus) plus.addEventListener('click', () => changeScore(team, +STEP));
+      if (minus) minus.addEventListener('click', () => changeScore(team, -STEP));
+    });
+
+    // اختصارات (اختياري): Shift+1 = +200 فريق1, 1 = −200 | Shift+2 = +200 فريق2, 2 = −200
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '!' || (e.shiftKey && e.key === '1')) changeScore(1, +STEP);
+      else if (e.key === '1') changeScore(1, -STEP);
+      else if (e.key === '@' || (e.shiftKey && e.key === '2')) changeScore(2, +STEP);
+      else if (e.key === '2') changeScore(2, -STEP);
+    });
+
+    // يتفعّل عندما تغيّر صفحة السؤال localStorage
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'score_team1' || e.key === 'score_team2') {
+        syncBoardScores();
+      }
+    });
+
+    // يعمل عند الرجوع من الـ bfcache
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted || sessionStorage.getItem('needsScoreRefresh') === '1') {
+        syncBoardScores();
+        sessionStorage.removeItem('needsScoreRefresh');
+      }
+    });
+
+    // عند عودة التبويب للواجهة
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncBoardScores();
+        sessionStorage.removeItem('needsScoreRefresh');
+      }
+    });
+
+    // احتياط إضافي
+    window.addEventListener('focus', () => {
+      syncBoardScores();
+    });
+  })();
+  </script>
+
+  <!-- ====== NEW: turn display sync (دور فريق) ====== -->
+  <script>
+    (function () {
+      const TURN_KEY = 'current_turn';
+      const turnEl = document.getElementById('turnDisplay');
+
+      function getTurn() {
+        return Number(localStorage.getItem(TURN_KEY) || '1');
+      }
+      function setTurn(n) {
+        localStorage.setItem(TURN_KEY, String(n));
+      }
+      function syncTurn() {
+        if (turnEl) turnEl.textContent = getTurn();
+      }
+
+      // initialize once if not set
+      if (!localStorage.getItem(TURN_KEY)) setTurn(1);
+
+      // initial paint
+      syncTurn();
+
+      // react to updates from gamepage
+      window.addEventListener('storage', (e) => {
+        if (e.key === TURN_KEY) syncTurn();
+      });
+
+      // refresh after scoring navigation
+      window.addEventListener('pageshow', () => {
+        if (sessionStorage.getItem('needsTurnRefresh') === '1') {
+          syncTurn();
+          sessionStorage.removeItem('needsTurnRefresh');
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          syncTurn();
+          sessionStorage.removeItem('needsTurnRefresh');
+        }
+      });
+      window.addEventListener('focus', syncTurn);
+    })();
+  </script>
+
+</body>
+</html>

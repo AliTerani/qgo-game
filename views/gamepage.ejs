@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
+  <title><%= title %></title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    /* Lock page to one screen; no scrollbars */
+    html, body { height: 100svh; overflow: hidden; overscroll-behavior: none; }
+    body { font-family: 'Tajawal', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+
+    /* Pretty buttons */
+    .pill-btn{border-radius:9999px;padding:1.25rem 2rem;font-weight:800;box-shadow:0 10px 18px rgba(2,6,23,.08);transition:transform .15s ease,filter .15s ease}
+    .pill-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+    .pill-wide{width:100%}
+    @media (min-width:768px){.pill-mdw{width:420px}}
+
+    /* Toast */
+    .toast{position:fixed;inset-inline:0;bottom:18px;display:flex;justify-content:center;pointer-events:none}
+    .toast > div{pointer-events:auto}
+
+    /* Responsive question text that shrinks on small screens */
+    .question-text{font-weight:800;line-height:1.35; font-size:clamp(20px, 3vw, 36px);}
+
+    /* Fullscreen overlay base */
+    .overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(2,6,23,.55);backdrop-filter:blur(6px)}
+    .card{background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-radius:1.5rem;box-shadow:0 10px 35px rgba(16,24,40,.08);border:1px solid rgba(255,255,255,.7)}
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-indigo-50 to-fuchsia-50 text-slate-900">
+
+  <!-- Page grid: header + content fill the screen, no scroll -->
+  <div class="h-screen grid grid-rows-[auto,1fr]">
+
+    <!-- Top bar: Timer + Reset + Points -->
+    <header class="max-w-[1280px] w-full mx-auto pt-4 px-4">
+      <div class="flex items-center gap-4">
+        <!-- Timer capsule -->
+        <div class="flex items-center gap-4 bg-white/70 backdrop-blur-xl ring-1 ring-white/60 shadow-xl px-6 py-3 rounded-full">
+          <button id="btnPause" class="text-xl text-slate-700 hover:text-slate-900" title="إيقاف/تشغيل">
+            <i class="fa-solid fa-pause"></i>
+          </button>
+
+          <% const _start = (typeof timerStart !== 'undefined' ? Number(timerStart) : 3); %>
+          <span id="timer"
+                class="text-3xl font-extrabold tabular-nums tracking-wider text-slate-900"
+                data-start="<%= _start %>"> <%= String(_start).padStart(2,'0') %>:00 </span>
+
+          <button id="btnReset" class="text-xl text-slate-700 hover:text-slate-900" title="إعادة">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+
+        <!-- Points -->
+        <div class="ml-auto">
+          <div class="bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-2xl px-5 py-3 text-lg shadow">
+            نقطة <%= points %>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main: single card that fits the remaining height -->
+    <main class="relative h-full px-4">
+      <div class="max-w-[1280px] h-full w-full mx-auto">
+        <!-- Fit-inside card: grid keeps actions inside (no absolute -bottom) -->
+        <section class="card h-full w-full p-6 grid grid-rows-[auto,1fr,auto] gap-4">
+          <!-- Ribbon stays inside the card -->
+          <div class="flex justify-end">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500 text-white text-sm shadow">
+              <i class="fa-solid fa-circle-question"></i>
+              <span>سؤال</span>
+            </div>
+          </div>
+
+          <!-- Middle: question + optional image (both constrained) -->
+          <div class="grid grid-rows-[auto,1fr] gap-4 min-h-0">
+            <h1 class="question-text text-center text-slate-800"><%= q.question %></h1>
+
+            <% if (q.image) { %>
+              <div class="flex items-center justify-center min-h-0">
+                <!-- Image will never exceed a portion of the viewport -->
+                <img src="<%= q.image %>" alt="question"
+                     class="max-h-[42vh] md:max-h-[48vh] w-auto object-contain rounded-2xl shadow-xl ring-1 ring-black/5"/>
+              </div>
+            <% } else { %>
+              <div></div>
+            <% } %>
+          </div>
+
+          <!-- Bottom row: actions kept inside the card bounds -->
+          <div class="flex items-center justify-between">
+            <button id="btnAnswer"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white text-xl px-8 py-3 rounded-full shadow-lg transition">
+              الإجابة
+            </button>
+            <span class="bg-orange-400 text-white text-xl px-6 py-3 rounded-full shadow-lg">
+              <%= cat %>
+            </span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== Overlays (no page resize) ===== -->
+
+  <!-- Answer overlay -->
+  <div id="answerOverlay" class="overlay hidden">
+    <div class="card w-[min(92vw,1100px)] max-w-[1100px] max-h-[88vh] p-6 grid grid-rows-[auto,1fr,auto] gap-6">
+      <h2 class="text-2xl md:text-3xl font-extrabold text-center text-slate-800">الإجابة</h2>
+      <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-6 shadow overflow-hidden">
+        <div class="flex items-start gap-3">
+          <i class="fa-solid fa-check text-emerald-600 mt-1.5"></i>
+          <p class="text-2xl leading-relaxed text-emerald-900"><%= q.answer %></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <button id="btnCloseAnswer" class="bg-slate-600 hover:bg-slate-700 text-white text-lg px-6 py-3 rounded-full">رجوع</button>
+        <button id="btnOpenJudge" class="bg-indigo-600 hover:bg-indigo-500 text-white text-lg px-6 py-3 rounded-full">تحكيم الإجابة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Judge overlay -->
+  <div id="judgeOverlay" data-points="<%= points %>" class="overlay hidden">
+    <div class="card w-[min(92vw,1100px)] max-w-[1100px] max-h-[88vh] p-6 grid grid-rows-[auto,1fr,auto] gap-6">
+      <h2 class="text-2xl md:text-3xl font-extrabold text-center text-slate-800">أي فريق جاوب صح ؟</h2>
+
+      <div class="flex flex-col items-center gap-6">
+        <div class="flex flex-col md:flex-row gap-6 w-full md:justify-center">
+          <button class="pill-btn pill-mdw bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-2xl md:text-3xl judge-btn" data-team="1">1</button>
+          <button class="pill-btn pill-mdw bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-2xl md:text-3xl judge-btn" data-team="2">2</button>
+        </div>
+        <button class="pill-btn pill-wide md:pill-mdw bg-slate-600 text-white text-2xl md:text-3xl judge-btn" data-team="none">ولا أحد</button>
+      </div>
+
+      <div class="flex items-center justify-start">
+        <button id="btnBackToAnswer" class="bg-emerald-600 hover:bg-emerald-500 text-white text-lg px-6 py-3 rounded-full">العودة للإجابة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">
+    <div class="bg-slate-900 text-white rounded-full px-5 py-3 text-lg shadow">
+      <span id="toastText">تم تسجيل النتيجة</span>
+    </div>
+  </div>
+
+  <script>
+    // ===== Timer (mm:ss) =====
+    const el = document.getElementById('timer');
+    const START_MIN = Number(el.dataset.start || 3); // minutes
+    let secs = START_MIN * 60;
+    let running = true;
+
+    function format(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+    function tick() {
+      if (running && secs > 0) {
+        secs--;
+        if (secs === 30) el.classList.add('text-rose-600','animate-pulse');
+        el.textContent = format(secs);
+      }
+    }
+    let iv = setInterval(tick, 1000);
+
+    document.getElementById('btnPause').onclick = () => {
+      running = !running;
+      document.getElementById('btnPause').innerHTML =
+        running ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+    };
+    document.getElementById('btnReset').onclick = () => {
+      secs = START_MIN * 60; running = true;
+      el.classList.remove('text-rose-600','animate-pulse');
+      document.getElementById('btnPause').innerHTML = '<i class="fa-solid fa-pause"></i>';
+      el.textContent = format(secs);
+    };
+
+    // ===== Overlays (no scrolling the page) =====
+    const answerOverlay = document.getElementById('answerOverlay');
+    const judgeOverlay  = document.getElementById('judgeOverlay');
+
+    document.getElementById('btnAnswer').onclick = () => {
+      answerOverlay.classList.remove('hidden');
+      running = false;
+      document.getElementById('btnPause').innerHTML = '<i class="fa-solid fa-play"></i>';
+    };
+    document.getElementById('btnCloseAnswer').onclick = () => {
+      answerOverlay.classList.add('hidden');
+      // keep timer paused; host controls it
+    };
+    document.getElementById('btnOpenJudge').onclick = () => {
+      answerOverlay.classList.add('hidden');
+      judgeOverlay.classList.remove('hidden');
+    };
+    document.getElementById('btnBackToAnswer').onclick = () => {
+      judgeOverlay.classList.add('hidden');
+      answerOverlay.classList.remove('hidden');
+    };
+
+    // ===== Scoring + Turn toggle =====
+    const STORAGE_T1 = 'score_team1';
+    const STORAGE_T2 = 'score_team2';
+    const TURN_KEY   = 'current_turn';
+    const pts = Number(judgeOverlay.dataset.points || 0);
+    let judged = false;
+
+    function getScores(){
+      return {
+        t1: Number(localStorage.getItem(STORAGE_T1) || '0'),
+        t2: Number(localStorage.getItem(STORAGE_T2) || '0'),
+      };
+    }
+    function setScores(t1, t2){
+      localStorage.setItem(STORAGE_T1, String(t1));
+      localStorage.setItem(STORAGE_T2, String(t2));
+    }
+    function getTurn(){
+      return Number(localStorage.getItem(TURN_KEY) || '1');
+    }
+    function toggleTurn(){
+      const next = getTurn() === 1 ? 2 : 1;
+      localStorage.setItem(TURN_KEY, String(next));
+      sessionStorage.setItem('needsTurnRefresh', '1');
+    }
+    function showToast(msg){
+      const tc = document.getElementById('toast');
+      const tt = document.getElementById('toastText');
+      tt.textContent = msg;
+      tc.classList.remove('hidden');
+      setTimeout(()=> tc.classList.add('hidden'), 900);
+    }
+    function autoReturnToBoard() {
+      if (window.history.length > 1) {
+        history.back();
+      } else if (document.referrer) {
+        window.location.href = document.referrer;
+      } else {
+        window.location.href = '/';
+      }
+    }
+
+    (function bindJudgeButtons () {
+      document.querySelectorAll('.judge-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (judged) return;
+          judged = true;
+
+          document.querySelectorAll('.judge-btn').forEach(b=>{
+            b.classList.remove('ring-4','ring-emerald-400');
+            b.setAttribute('disabled','');
+          });
+          btn.classList.add('ring-4','ring-emerald-400');
+
+          const team = btn.dataset.team;
+          const s = getScores();
+          if (team === '1') {
+            s.t1 += pts;
+            showToast(`+${pts} نقطة للفريق الأول`);
+            toggleTurn(); // <<— بدّل الدور بعد التسجيل
+          } else if (team === '2') {
+            s.t2 += pts;
+            showToast(`+${pts} نقطة للفريق الثاني`);
+            toggleTurn(); // <<— بدّل الدور بعد التسجيل
+          } else {
+            showToast('تم تسجيل: ولا أحد');
+            // لا نبدّل الدور إذا لم يسجّل أحد (يمكنك تغييره حسب رغبتك)
+          }
+          setScores(s.t1, s.t2);
+
+          window.dispatchEvent(new CustomEvent('judgepick', {
+            detail: { team, points: pts, scores: s }
+          }));
+
+          sessionStorage.setItem('needsScoreRefresh', '1');
+          setTimeout(autoReturnToBoard, 950);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

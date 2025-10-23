@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تطبيقنا</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi+Fun:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    body{font-family:'Tajawal',sans-serif;text-align:right} body.modal-open{overflow:hidden}
+    .card-hover:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.1)}
+    [dir="rtl"] .fa-arrow-left{transform:rotate(180deg)}
+    @keyframes bounce-in{0%{transform:scale(.8);opacity:0}50%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+    .animate-bounce-in{animation:bounce-in .8s ease-out forwards}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+    @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+    .animate-bounce{animation:bounce 2s infinite ease-in-out}
+    .animate-wiggle{animation:wiggle 1.5s infinite ease-in-out}
+    .animate-float{animation:float 3s infinite}
+    .font-[Reem+Kufi+Fun]{font-family:'Reem Kufi Fun',sans-serif}
+
+    /* Selection */
+    .js-subcard{cursor:pointer;position:relative}
+    .js-subcard.selected{outline:3px solid #22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.2)}
+    .js-subcard[aria-disabled="true"]{opacity:.45;cursor:not-allowed;filter:grayscale(.2)}
+    .js-subcard.selected::after{content:"✓";position:absolute;top:8px;left:8px;width:24px;height:24px;line-height:24px;text-align:center;background:#22c55e;color:#fff;border:2px solid #14532d;border-radius:999px;font-weight:900;font-size:14px}
+
+    /* Chips */
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:2px solid #000;background:#fff;box-shadow:3px 3px 0 #00000022;font-family:'Reem Kufi Fun',sans-serif}
+    .chip button{border:2px solid #000;border-radius:999px;width:22px;height:22px;line-height:18px;text-align:center;font-weight:900;background:#fee2e2;cursor:pointer}
+    .chip button:hover{background:#fecaca}
+
+    /* Modal small & centered */
+    .pill-input{border:2px solid #1f2937;border-radius:999px;padding:10px 14px;outline:none;width:100%;font-size:16px}
+    .pill-input:focus{box-shadow:0 0 0 4px rgba(59,130,246,.15);border-color:#2563eb}
+    .counter-wrap{border:2px solid #111827;border-radius:999px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .counter-btn{width:36px;height:36px;border-radius:999px;background:#000;color:#fff;border:2px solid #000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .counter-btn:disabled{opacity:.5;cursor:not-allowed}
+    .start-btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.2)}
+  </style>
+</head>
+<body class="bg-gray-50">
+  <%- include('partials/header') %>
+
+  <main class="container mx-auto px-4 py-8">
+    <!-- Hero -->
+    <section class="bg-gradient-to-b from-blue-50 to-white py-16">
+      <div class="min-h-[350px] flex flex-col items-center justify-center p-8 relative overflow-hidden bg-orange-400">
+        <div class="absolute inset-0 border-8 border-dashed border-orange-600 opacity-20 m-2 rounded-xl"></div>
+        <h1 class="text-6xl md:text-7xl font-extrabold text-center mb-6 relative z-10 font-[Reem+Kufi+Fun] text-white [text-shadow:_4px_4px_0_#00000055,_8px_8px_0_#00000022] transform rotate-1">نحنا منسأل</h1>
+        <div class="relative bg-white rounded-full px-8 py-4 shadow-lg">
+          <p class="text-3xl md:text-4xl font-bold text-orange-600 font-[Reem+Kufi+Fun]">وإنت بتجاوب يا برو</p>
+          <div class="absolute -bottom-4 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-white"></div>
+        </div>
+        <div class="absolute top-1/4 left-1/4 text-yellow-200 text-4xl">★</div>
+        <div class="absolute bottom-1/3 right-1/4 text-yellow-200 text-4xl">★</div>
+      </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="py-16 bg-gradient-to-b from-orange-50 to-amber-100">
+      <div class="container mx-auto px-4">
+        <h2 class="text-5xl font-bold text-center mb-16 font-[Reem+Kufi+Fun] text-amber-800 [text-shadow:_3px_3px_0_#fff,_5px_5px_0_#00000022]">يلا اختار لعبتك</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Card 1 -->
+          <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-black transform hover:-rotate-2 hover:scale-105 transition-all duration-300">
+            <div class="h-48 bg-gradient-to-r from-blue-400 to-blue-500 flex items-center justify-center p-4">
+              <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="خدمات تعليمية" class="h-40 w-40 object-contain animate-bounce"/>
+            </div>
+            <div class="p-6">
+              <h3 class="text-3xl font-bold mb-3 font-[Reem+Kufi+Fun] text-blue-700">مين نحنا</h3>
+              <p class="text-gray-700 mb-4 font-[Reem+Kufi+Fun]">اتعرف علينا يا برو</p>
+              <a href="#" class="inline-block font-[Reem+Kufi+Fun] text-lg font-bold bg-amber-400 hover:bg-amber-500 text-amber-900 px-6 py-2 rounded-full border-2 border-amber-700 transition-all duration-300 hover:scale-110">اقرأ المزيد <i class="fas fa-arrow-left ml-2"></i></a>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-black transform hover:rotate-1 hover:scale-105 transition-all duration-300">
+            <div class="h-48 bg-gradient-to-r from-green-400 to-green-500 flex items-center justify-center p-4">
+              <img src="https://cdn-icons-png.flaticon.com/512/785/785116.png" alt="إيضاع لجنة" class="h-40 w-40 object-contain animate-wiggle"/>
+            </div>
+            <div class="p-6">
+              <h3 class="text-3xl font-bold mb-3 font-[Reem+Kufi+Fun] text-green-700">انت اختار</h3>
+              <p class="text-gray-700 mb-4 font-[Reem+Kufi+Fun]">مجموعة من الالعاب فيك تختارها</p>
+              <a href="#" id="choose-more" class="inline-block font-[Reem+Kufi+Fun] text-lg font-bold bg-amber-400 hover:bg-amber-500 text-amber-900 px-6 py-2 rounded-full border-2 border-amber-700 transition-all duration-300 hover:scale-110">اقرأ المزيد <i class="fas fa-arrow-left ml-2"></i></a>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-black transform hover:-rotate-1 hover:scale-105 transition-all duration-300">
+            <div class="h-48 bg-gradient-to-r from-purple-400 to-purple-500 flex items-center justify-center p-4">
+              <img src="https://cdn-icons-png.flaticon.com/512/1864/1864593.png" alt="كيدز" class="h-40 w-40 object-contain animate-bounce"/>
+            </div>
+            <div class="p-6">
+              <h3 class="text-3xl font-bold mb-3 font-[Reem+Kufi+Fun] text-purple-700">كيدز</h3>
+              <p class="text-gray-700 mb-4 font-[Reem+Kufi+Fun]">العاب للاطفال</p>
+              <a href="#" class="inline-block font-[Reem+Kufi+Fun] text-lg font-bold bg-amber-400 hover:bg-amber-500 text-amber-900 px-6 py-2 rounded-full border-2 border-amber-700 transition-all duration-300 hover:scale-110">اقرأ المزيد <i class="fas fa-arrow-left ml-2"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories (hidden initially) -->
+    <section id="categories" class="py-16 bg-gradient-to-b from-pink-50 to-pink-100 hidden">
+      <div class="container mx-auto px-4 animate-bounce-in">
+        <h2 class="text-5xl font-bold text-center mb-10 font-[Reem+Kufi+Fun] text-pink-800 [text-shadow:_3px_3px_0_#fff,_5px_5px_0_#00000022]">اختار نوع الفئة</h2>
+
+        <!-- Misc -->
+        <div class="flex items-center justify-center mb-4">
+          <button id="toggleCategories" aria-expanded="true" class="px-6 py-2 bg-amber-400 hover:bg-amber-500 text-amber-900 font-[Reem+Kufi+Fun] font-bold rounded-full border-2 border-amber-700 transition-all duration-300">منوعات -</button>
+        </div>
+        <div id="categoriesRow" class="grid grid-cols-6 gap-4">
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-pink-400 to-pink-500 rounded-md"><i class="fas fa-gamepad text-white text-3xl animate-bounce"></i></div><h3 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-pink-700">ألعاب إلكترونية</h3></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-md"><i class="fas fa-futbol text-white text-3xl animate-wiggle"></i></div><h3 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-yellow-700">ألعاب رياضية</h3></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-green-400 to-green-500 rounded-md"><i class="fas fa-chess text-white text-3xl animate-float"></i></div><h3 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-green-700">ألعاب فكرية</h3></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-purple-400 to-purple-600 rounded-md"><i class="fas fa-music text-white text-3xl animate-bounce"></i></div><h3 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-purple-700">موسيقى</h3></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-red-400 to-red-600 rounded-md"><i class="fas fa-utensils text-white text-3xl animate-wiggle"></i></div><h3 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-red-700">طبخ</h3></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-blue-400 to-indigo-600 rounded-md"><i class="fas fa-hiking text-white text-3xl animate-float"></i></div><h3 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-blue-700">مغامرات</h3></div>
+        </div>
+
+        <!-- Kuwait -->
+        <div class="my-10 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+        <h3 class="text-3xl font-bold text-center mb-4 font-[Reem+Kufi+Fun] text-amber-700">الفئات: الكويت</h3>
+        <div class="flex items-center justify-center mb-6"><button id="toggleKuwait" aria-expanded="true" class="px-6 py-2 bg-cyan-400 hover:bg-cyan-500 text-cyan-900 font-[Reem+Kufi+Fun] font-bold rounded-full border-2 border-cyan-700 transition-all duration-300">الكويت -</button></div>
+        <div id="kwCategoriesRow" class="grid grid-cols-6 gap-4">
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-amber-400 to-orange-500 rounded-md"><i class="fas fa-landmark text-white text-3xl animate-bounce"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-orange-700">مجلس الأمة</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-cyan-400 to-blue-500 rounded-md"><i class="fas fa-flag text-white text-3xl animate-float"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-blue-700">الكويت</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-emerald-400 to-green-600 rounded-md"><i class="fas fa-id-card text-white text-3xl animate-wiggle"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-emerald-700">مرور الكويت</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-fuchsia-400 to-purple-600 rounded-md"><i class="fas fa-store text-white text-3xl animate-bounce"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-fuchsia-700">مجمعات الكويت</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-teal-400 to-sky-600 rounded-md"><i class="fas fa-bullhorn text-white text-3xl animate-wiggle"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-sky-700">دعايات</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-rose-400 to-red-600 rounded-md"><i class="fas fa-utensils text-white text-3xl animate-float"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-rose-700">شارع المطاعم</h4></div>
+        </div>
+
+        <!-- Football -->
+        <div class="my-10 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent"></div>
+        <h3 class="text-3xl font-bold text-center mb-4 font-[Reem+Kufi+Fun] text-emerald-700">الفئات: كرة قدم</h3>
+        <div class="flex items-center justify-center mb-6"><button id="toggleFootball" aria-expanded="true" class="px-6 py-2 bg-emerald-400 hover:bg-emerald-500 text-emerald-900 font-[Reem+Kufi+Fun] font-bold rounded-full border-2 border-emerald-700 transition-all duration-300">كرة قدم -</button></div>
+        <div id="footballCategoriesRow" class="grid grid-cols-6 gap-4">
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-amber-400 to-yellow-500 rounded-md"><i class="fas fa-trophy text-white text-3xl animate-bounce"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-amber-700">كأس الخليج</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-rose-400 to-red-600 rounded-md"><i class="fas fa-shield-halved text-white text-3xl animate-wiggle"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-rose-700">الكلاسيكو</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-cyan-400 to-blue-500 rounded-md"><i class="fas fa-location-dot text-white text-3xl animate-float"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-blue-700">ملاعب</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-purple-400 to-indigo-600 rounded-md"><i class="fas fa-user text-white text-3xl animate-bounce"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-indigo-700">من هو اللاعب</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-emerald-400 to-green-600 rounded-md"><i class="fas fa-medal text-white text-3xl animate-wiggle"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-emerald-700">شامبيون ليج</h4></div>
+          <div class="bg-white rounded-xl shadow-lg border-2 border-black transform hover:scale-105 transition-all duration-300 p-3 text-center"><div class="h-28 flex items-center justify-center bg-gradient-to-r from-amber-500 to-orange-600 rounded-md"><i class="fas fa-bullseye text-white text-3xl animate-float"></i></div><h4 class="text-lg font-bold mt-2 font-[Reem+Kufi+Fun] text-orange-700">من سجل الهدف</h4></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sticky Selection Bar -->
+    <div id="selectionBar" class="fixed left-1/2 -translate-x-1/2 bottom-4 z-50 bg-white/95 backdrop-blur shadow-2xl border-2 border-black rounded-2xl px-4 py-3 w-[95%] md:w-auto max-w-[95vw] hidden">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-[Reem+Kufi+Fun] font-bold text-gray-800">اختياراتك: <span id="selectedCount">0</span> / 6</span>
+        <div id="selectedChips" class="flex items-center gap-2 flex-wrap"></div>
+      </div>
+    </div>
+
+    <!-- Teams Modal -->
+    <div id="teamsModal" class="fixed inset-0 hidden items-center justify-center z-[60]">
+      <div id="teamsBackdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+      <div class="relative bg-white border-2 border-black rounded-3xl shadow-2xl w-[92%] max-w-md p-6">
+        <button id="closeTeams" class="absolute top-3 left-3 w-8 h-8 rounded-full border-2 border-black bg-white hover:bg-gray-100 flex items-center justify-center" aria-label="إغلاق">&times;</button>
+        <h2 class="text-2xl font-extrabold text-center mb-6 font-[Reem+Kufi+Fun] text-gray-900">حدد معلومات الفرق</h2>
+
+        <div class="space-y-4">
+          <input id="gameName" type="text" class="pill-input" placeholder="اسم اللعبة" autocomplete="off">
+
+          <!-- Team 1 -->
+          <div>
+            <label class="block mb-2 font-[Reem+Kufi+Fun] font-bold text-gray-900">الفريق الأول</label>
+            <input id="team1Name" type="text" class="pill-input mb-2" placeholder="اسم الفريق" autocomplete="off">
+            <div class="counter-wrap">
+              <button type="button" class="counter-btn" data-counter="team1" data-action="inc" aria-label="زيادة عدد الفريق الأول"><i class="fas fa-plus"></i></button>
+              <span id="team1Count" class="min-w-[2ch] text-center select-none" data-min="1" data-max="20">1</span>
+              <button type="button" class="counter-btn" data-counter="team1" data-action="dec" aria-label="نقصان عدد الفريق الأول"><i class="fas fa-minus"></i></button>
+            </div>
+          </div>
+
+          <!-- Team 2 -->
+          <div>
+            <label class="block mb-2 font-[Reem+Kufi+Fun] font-bold text-gray-900">الفريق الثاني</label>
+            <input id="team2Name" type="text" class="pill-input mb-2" placeholder="اسم الفريق" autocomplete="off">
+            <div class="counter-wrap">
+              <button type="button" class="counter-btn" data-counter="team2" data-action="inc" aria-label="زيادة عدد الفريق الثاني"><i class="fas fa-plus"></i></button>
+              <span id="team2Count" class="min-w-[2ch] text-center select-none" data-min="1" data-max="20">1</span>
+              <button type="button" class="counter-btn" data-counter="team2" data-action="dec" aria-label="نقصان عدد الفريق الثاني"><i class="fas fa-minus"></i></button>
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-center">
+            <button id="startGameBtn"
+              class="start-btn px-8 py-3 text-white text-xl font-bold rounded-full
+                     bg-gradient-to-l from-emerald-500 to-lime-400 hover:from-emerald-600 hover:to-lime-500
+                     shadow-xl border-2 border-black"
+              disabled>ابدأ اللعب</button>
+          </div>
+          <!-- Optional inline status (kept hidden; use later if you want) -->
+          <p id="saveStatus" class="text-center text-sm text-gray-500 mt-2 hidden"></p>
+        </div>
+      </div>
+    </div>
+    <!-- End Teams Modal -->
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Header mobile toggle
+      const headerBtn = document.querySelector('header button');
+      if (headerBtn) {
+        const mobileMenu = document.querySelector('header div.md\\:hidden');
+        headerBtn.addEventListener('click', () => mobileMenu?.classList.toggle('hidden'));
+      }
+
+      // Show Categories
+      const chooseMoreBtn = document.getElementById('choose-more');
+      const categoriesSection = document.getElementById('categories');
+      if (chooseMoreBtn && categoriesSection) {
+        chooseMoreBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          categoriesSection.classList.remove('hidden');
+          categoriesSection.classList.add('animate-bounce-in');
+          categoriesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      // Section toggles
+      const toggleBtn = document.getElementById('toggleCategories');
+      const categoriesRow = document.getElementById('categoriesRow');
+      if (toggleBtn && categoriesRow) {
+        let isVisible = true;
+        toggleBtn.addEventListener('click', () => {
+          isVisible = !isVisible;
+          categoriesRow.classList.toggle('hidden', !isVisible);
+          toggleBtn.textContent = isVisible ? 'منوعات -' : 'منوعات +';
+          toggleBtn.setAttribute('aria-expanded', String(isVisible));
+        });
+      }
+      const toggleKuwait = document.getElementById('toggleKuwait');
+      const kwCategoriesRow = document.getElementById('kwCategoriesRow');
+      if (toggleKuwait && kwCategoriesRow) {
+        let isKuwaitVisible = true;
+        toggleKuwait.addEventListener('click', () => {
+          isKuwaitVisible = !isKuwaitVisible;
+          kwCategoriesRow.classList.toggle('hidden', !isKuwaitVisible);
+          toggleKuwait.textContent = isKuwaitVisible ? 'الكويت -' : 'الكويت +';
+          toggleKuwait.setAttribute('aria-expanded', String(isKuwaitVisible));
+        });
+      }
+      const toggleFootball = document.getElementById('toggleFootball');
+      const footballRow = document.getElementById('footballCategoriesRow');
+      if (toggleFootball && footballRow) {
+        let isFootballVisible = true;
+        toggleFootball.addEventListener('click', () => {
+          isFootballVisible = !isFootballVisible;
+          footballRow.classList.toggle('hidden', !isFootballVisible);
+          toggleFootball.textContent = isFootballVisible ? 'كرة قدم -' : 'كرة قدم +';
+          toggleFootball.setAttribute('aria-expanded', String(isFootballVisible));
+        });
+      }
+
+      // ===== Selection logic (max 6) =====
+      const MAX = 6;
+      const selectionBar = document.getElementById('selectionBar');
+      const selectedCountEl = document.getElementById('selectedCount');
+      const chipsWrap = document.getElementById('selectedChips');
+      const selectedSet = new Set();
+
+      // Teams modal refs
+      const teamsModal = document.getElementById('teamsModal');
+      const teamsBackdrop = document.getElementById('teamsBackdrop');
+      const closeTeams = document.getElementById('closeTeams');
+      const gameName = document.getElementById('gameName');
+      const team1Name = document.getElementById('team1Name');
+      const team2Name = document.getElementById('team2Name');
+      const team1CountEl = document.getElementById('team1Count');
+      const team2CountEl = document.getElementById('team2Count');
+      const startGameBtn = document.getElementById('startGameBtn');
+      const saveStatus = document.getElementById('saveStatus');
+
+      function showTeamsModal(show){
+        if(show){ teamsModal.classList.remove('hidden'); teamsModal.classList.add('flex'); document.body.classList.add('modal-open'); }
+        else{ teamsModal.classList.add('hidden'); teamsModal.classList.remove('flex'); document.body.classList.remove('modal-open'); }
+      }
+      closeTeams.addEventListener('click',()=>showTeamsModal(false));
+      teamsBackdrop.addEventListener('click',()=>showTeamsModal(false));
+
+      // Collect subcategory cards
+      const grids=[document.getElementById('categoriesRow'),document.getElementById('kwCategoriesRow'),document.getElementById('footballCategoriesRow')].filter(Boolean);
+      const allCards=[];
+      grids.forEach(grid=>{
+        grid.querySelectorAll(':scope > div').forEach(card=>{
+          const labelEl=card.querySelector('h3, h4'); if(!labelEl) return;
+          const label=labelEl.textContent.trim();
+          card.dataset.label=label; card.classList.add('js-subcard');
+          card.setAttribute('role','checkbox'); card.setAttribute('aria-checked','false'); card.setAttribute('aria-disabled','false'); card.setAttribute('tabindex','0');
+          allCards.push(card);
+        });
+      });
+
+      function refreshUI(){
+        const count=selectedSet.size;
+        selectedCountEl.textContent=String(count);
+        selectionBar.classList.toggle('hidden',count===0);
+
+        const lock=count>=MAX;
+        allCards.forEach(card=>{
+          const isSel=selectedSet.has(card.dataset.label);
+          if(!isSel){ card.setAttribute('aria-disabled',lock?'true':'false'); card.classList.toggle('pointer-events-none',lock); }
+          else{ card.setAttribute('aria-disabled','false'); card.classList.remove('pointer-events-none'); }
+        });
+
+        chipsWrap.innerHTML='';
+        selectedSet.forEach(label=>{
+          const chip=document.createElement('span');
+          chip.className='chip';
+          chip.innerHTML=`<span>${label}</span><button type="button" aria-label="إزالة ${label}">&times;</button>`;
+          chip.querySelector('button').addEventListener('click',()=>unselectByLabel(label));
+          chipsWrap.appendChild(chip);
+        });
+
+        if(count===MAX){
+          selectionBar.classList.add('animate-bounce');
+          setTimeout(()=>selectionBar.classList.remove('animate-bounce'),700);
+        }
+        showTeamsModal(count===MAX);
+        validateForm();
+      }
+
+      function selectCard(card){ if(selectedSet.size>=MAX) return; selectedSet.add(card.dataset.label); card.classList.add('selected'); card.setAttribute('aria-checked','true'); refreshUI(); }
+      function unselectByLabel(label){ selectedSet.delete(label); const card=allCards.find(c=>c.dataset.label===label); if(card){card.classList.remove('selected');card.setAttribute('aria-checked','false');} refreshUI(); }
+      function toggleCard(card){ if(card.getAttribute('aria-disabled')==='true') return; const label=card.dataset.label; selectedSet.has(label)?unselectByLabel(label):selectCard(card); }
+      allCards.forEach(card=>{ card.addEventListener('click',()=>toggleCard(card)); card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleCard(card);} }); });
+
+      // Counters
+      function clamp(v,min,max){return Math.max(min,Math.min(max,v))} function getCount(el){return parseInt(el.textContent.trim(),10)}
+      function setCount(el,val){const min=parseInt(el.dataset.min||'1',10),max=parseInt(el.dataset.max||'20',10); el.textContent=clamp(val,min,max); validateForm();}
+      document.querySelectorAll('.counter-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const which=btn.dataset.counter, action=btn.dataset.action, target=(which==='team1')?team1CountEl:team2CountEl;
+          const cur=getCount(target), min=parseInt(target.dataset.min||'1',10), max=parseInt(target.dataset.max||'20',10);
+          setCount(target, clamp(action==='inc'?cur+1:cur-1, min, max));
+        });
+      });
+
+      // Validation
+      function validateForm(){
+        const have6=selectedSet.size===MAX;
+        const okNames=gameName.value.trim() && team1Name.value.trim() && team2Name.value.trim();
+        const okCounts=getCount(team1CountEl)>=1 && getCount(team2CountEl)>=1;
+        startGameBtn.disabled=!(have6 && okNames && okCounts);
+      }
+      [gameName,team1Name,team2Name].forEach(i=>i.addEventListener('input',validateForm));
+
+      // Random User ID
+      function genUserId(){ const b=new Uint8Array(8); crypto.getRandomValues(b); return 'U-'+Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12); }
+
+      // Optional: tiny status helper (kept silent by default)
+      function setStatus(msg){ if(!saveStatus) return; if(!msg){saveStatus.classList.add('hidden');saveStatus.textContent='';return;} saveStatus.textContent=msg; saveStatus.classList.remove('hidden'); }
+
+      // Hook for future navigation
+      function navigateAfterSave(savedRow){
+        // Example for later:
+        window.location.href = `/game/${encodeURIComponent(savedRow.userId)}`;
+      }
+
+      // Submit to backend (no alerts)
+      startGameBtn.addEventListener('click', async () => {
+        const selections = Array.from(selectedSet);
+        if (selections.length !== 6) return;
+
+        const payload = {
+          userId: genUserId(),
+          gameName: gameName.value.trim(),
+          team1: { name: team1Name.value.trim(), players: getCount(team1CountEl) },
+          team2: { name: team2Name.value.trim(), players: getCount(team2CountEl) },
+          selections
+        };
+
+        // Simple loading state
+        const originalText = startGameBtn.textContent;
+        startGameBtn.disabled = true;
+        startGameBtn.textContent = '...جاري الحفظ';
+        setStatus('');
+
+        try {
+          const res = await fetch('/api/plays', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Save failed');
+
+          console.log('Saved row:', data.saved);
+          navigateAfterSave(data.saved); // <— do your redirect here later
+        } catch (e) {
+          console.error('Save error:', e);
+          // Stay silent per your request (no alert). You can show inline status if you want:
+          // setStatus('تعذر الحفظ، حاول لاحقاً.');
+        } finally {
+          startGameBtn.textContent = originalText;
+          startGameBtn.disabled = false;
+        }
+      });
+
+      // Init
+      validateForm(); refreshUI();
+    });
+  </script>
+  <!-- === LOGIN MODAL === -->
+<div id="loginModal" class="fixed inset-0 hidden items-center justify-center bg-black/50 z-50">
+  <div class="bg-white p-6 rounded-2xl w-[90%] max-w-md shadow-xl">
+    <h2 class="text-2xl font-bold text-center mb-4">تسجيل الدخول</h2>
+    <form action="/login" method="POST" class="space-y-4">
+      <input type="email" name="email" placeholder="البريد الإلكتروني"
+             class="w-full border rounded-full p-3 text-center" required>
+      <input type="password" name="password" placeholder="كلمة المرور"
+             class="w-full border rounded-full p-3 text-center" required>
+      <button class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-full font-bold">
+        دخول
+      </button>
+    </form>
+    <button id="closeLogin" class="mt-4 text-gray-500 block mx-auto">إغلاق</button>
+  </div>
+</div>
+
+<!-- === REGISTER MODAL === -->
+<div id="registerModal" class="fixed inset-0 hidden items-center justify-center bg-black/50 z-50">
+  <div class="bg-white p-6 rounded-2xl w-[90%] max-w-md shadow-xl">
+    <h2 class="text-2xl font-bold text-center mb-4">إنشاء حساب جديد</h2>
+    <form action="/register" method="POST" class="space-y-4">
+      <input type="text" name="name" placeholder="الاسم الكامل"
+             class="w-full border rounded-full p-3 text-center" required>
+      <input type="email" name="email" placeholder="البريد الإلكتروني"
+             class="w-full border rounded-full p-3 text-center" required>
+      <input type="password" name="password" placeholder="كلمة المرور"
+             class="w-full border rounded-full p-3 text-center" required>
+      <button class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-full font-bold">
+        إنشاء الحساب
+      </button>
+    </form>
+    <button id="closeRegister" class="mt-4 text-gray-500 block mx-auto">إغلاق</button>
+  </div>
+</div>
+
+<script>
+  const loginModal = document.getElementById('loginModal');
+  const registerModal = document.getElementById('registerModal');
+  const openLogin = document.getElementById('btnLogin');
+  const openRegister = document.getElementById('btnRegister');
+  const closeLogin = document.getElementById('closeLogin');
+  const closeRegister = document.getElementById('closeRegister');
+
+  if (openLogin) openLogin.onclick = () => loginModal.classList.remove('hidden');
+  if (openRegister) openRegister.onclick = () => registerModal.classList.remove('hidden');
+  if (closeLogin) closeLogin.onclick = () => loginModal.classList.add('hidden');
+  if (closeRegister) closeRegister.onclick = () => registerModal.classList.add('hidden');
+</script>
+
+</body>
+</html>
